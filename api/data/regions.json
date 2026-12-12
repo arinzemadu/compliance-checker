@@ -1,0 +1,112 @@
+[
+  {
+    "id": "us",
+    "name": "United States",
+    "wcag": "2.1",
+    "summary": "Courts, settlements and the Department of Justice commonly point to WCAG 2.1 AA.",
+    "laws": [
+      {
+        "name": "Americans with Disabilities Act (ADA), Title III",
+        "applies_to": "Businesses open to the public, including many websites and apps",
+        "text": "Title III sets no technical standard in law, but lawsuits and settlements usually use WCAG 2.1 AA as the measure."
+      },
+      {
+        "name": "ADA Title II (2024 Department of Justice rule)",
+        "applies_to": "State and local governments",
+        "text": "Requires WCAG 2.1 AA for web content and mobile apps, with compliance dates that depend on the size of the government."
+      },
+      {
+        "name": "Section 508 of the Rehabilitation Act",
+        "applies_to": "Federal agencies and what they buy",
+        "text": "Uses WCAG 2.0 AA."
+      }
+    ]
+  },
+  {
+    "id": "uk",
+    "name": "United Kingdom",
+    "wcag": "2.2",
+    "summary": "Public sector sites are monitored against WCAG 2.2 AA; it's also the safest target for businesses.",
+    "laws": [
+      {
+        "name": "Equality Act 2010",
+        "applies_to": "Businesses and organisations providing services",
+        "text": "Requires reasonable adjustments so disabled people aren't put at a disadvantage. It names no standard, but WCAG AA is the usual benchmark."
+      },
+      {
+        "name": "Public Sector Bodies Accessibility Regulations 2018",
+        "applies_to": "Public sector websites and apps",
+        "text": "Requires WCAG AA and an accessibility statement. Government monitoring uses WCAG 2.2 AA."
+      }
+    ]
+  },
+  {
+    "id": "eu",
+    "name": "European Union",
+    "wcag": "2.1",
+    "summary": "EN 301 549, the standard behind EU accessibility law, uses WCAG 2.1 AA for web content.",
+    "laws": [
+      {
+        "name": "European Accessibility Act (Directive (EU) 2019/882)",
+        "applies_to": "Many consumer products and services, including online shops, banking, e-books and transport booking",
+        "text": "Applies from 28 June 2025. Microenterprises providing services are exempt. Compliance is presumed when meeting EN 301 549 (WCAG 2.1 AA for web content)."
+      },
+      {
+        "name": "Web Accessibility Directive (EU) 2016/2102",
+        "applies_to": "Public sector websites and apps",
+        "text": "Requires EN 301 549 (WCAG 2.1 AA) and an accessibility statement."
+      }
+    ]
+  },
+  {
+    "id": "ca",
+    "name": "Canada (federal)",
+    "wcag": "2.1",
+    "summary": "The federal accessibility standard for ICT is based on EN 301 549 (WCAG 2.1 AA).",
+    "laws": [
+      {
+        "name": "Accessible Canada Act",
+        "applies_to": "The federal government and federally regulated organisations (banks, telecoms, transport)",
+        "text": "Requires accessibility plans; the ICT standard CAN/ASC-EN 301 549 uses WCAG 2.1 AA."
+      }
+    ]
+  },
+  {
+    "id": "ca-on",
+    "name": "Canada (Ontario)",
+    "wcag": "2.0",
+    "summary": "Ontario's AODA requires WCAG 2.0 AA.",
+    "laws": [
+      {
+        "name": "Accessibility for Ontarians with Disabilities Act (AODA)",
+        "applies_to": "Public sector, and private and non-profit organisations with 50 or more employees in Ontario",
+        "text": "Public websites must meet WCAG 2.0 AA (except live captions and pre-recorded audio description)."
+      }
+    ]
+  },
+  {
+    "id": "au",
+    "name": "Australia",
+    "wcag": "2.2",
+    "summary": "Government services use WCAG 2.2 AA; it's the safest target for businesses too.",
+    "laws": [
+      {
+        "name": "Disability Discrimination Act 1992 (DDA)",
+        "applies_to": "Anyone providing goods, services or information, including online",
+        "text": "Makes disability discrimination unlawful. The Australian Human Rights Commission's guidance points to WCAG AA."
+      },
+      {
+        "name": "Digital Service Standard",
+        "applies_to": "Australian Government websites and services",
+        "text": "Requires WCAG 2.2 AA."
+      }
+    ]
+  },
+  {
+    "id": "other",
+    "name": "Other / best practice",
+    "wcag": "2.2",
+    "summary": "WCAG 2.2 AA is the current version and covers everything in 2.0 and 2.1 (except the retired 4.1.1 Parsing).",
+    "laws": []
+  }
+]

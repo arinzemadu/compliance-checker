@@ -1,0 +1,26 @@
+# Public server only: Caddy in front for HTTPS (automatic Let's Encrypt certificates).
+# nginx is no longer published; only Caddy's 80/443 are.
+# Usage: docker compose -f compose.yaml -f compose.prod.yaml up -d --build   (or ./deploy.sh)
+services:
+  web:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2.11-alpine
+    container_name: compliance-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"              # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data           # certificates – keep this volume
+      - caddy-config:/config
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:
