@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Accessibility Checker – WCAG, ADA, EAA &amp; Equality Act | mdu tools</title>
+  <meta name="description" content="Free website accessibility checker. Scan any page against WCAG 2.0, 2.1 or 2.2 AA and see which success criteria fail, with fixes – for the ADA (US), Equality Act (UK), European Accessibility Act (EU), AODA and more.">
+  <link rel="canonical" href="https://mdutools.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Website Accessibility Checker – WCAG 2.2 AA">
+  <meta property="og:description" content="Scan a page against WCAG and see which success criteria fail, with fixes.">
+  <meta property="og:url" content="https://mdutools.com/">
+  <meta property="og:image" content="https://mdutools.com/logo.png">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site">
+    <a class="brand" href="./">
+      <img src="logo.png" alt="" width="32" height="32">
+      <span>mdu tools <span class="sub">Accessibility Checker</span></span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#laws">Laws by country</a>
+      <a href="#about">How it works</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro">
+      <h1>Website Accessibility Checker</h1>
+      <p>Check a web page against <strong>WCAG</strong>, the standard behind the ADA (US), the Equality Act (UK),
+        the European Accessibility Act and other accessibility laws. Free, no sign-up.</p>
+    </section>
+
+    <section class="card" aria-labelledby="scan-title">
+      <h2 id="scan-title">Scan a page</h2>
+      <form id="scan-form" novalidate>
+        <div class="field">
+          <label for="url">Website address</label>
+          <input id="url" name="url" type="url" inputmode="url" autocomplete="url" required
+                 placeholder="https://example.com" aria-describedby="url-hint url-error">
+          <p id="url-hint" class="hint">One page is checked: the address you enter.</p>
+          <p id="url-error" class="field-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="region">Where your visitors are</label>
+          <select id="region" name="region" aria-describedby="region-hint">
+            <option value="other">Other / best practice</option>
+          </select>
+          <p id="region-hint" class="hint">Sets the WCAG version to check against.</p>
+        </div>
+        <button id="scan-btn" type="submit">Check accessibility</button>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="results" class="results" hidden aria-labelledby="results-title" tabindex="-1">
+      <div class="card">
+        <div class="results-head">
+          <div>
+            <h2 id="results-title">Results</h2>
+            <p class="meta" id="results-meta"></p>
+          </div>
+          <button type="button" id="print-btn" class="secondary">Save as PDF / print</button>
+        </div>
+
+        <div class="tiles" id="tiles"></div>
+
+        <p class="notice"><strong>Automated checks find only some accessibility problems</strong> (typically 30–40%).
+          A page with no failures here can still have barriers. Criteria marked <em>Check manually</em> need a person
+          to test them, for example with a keyboard and a screen reader. This report is not legal advice.</p>
+      </div>
+
+      <div class="card" id="issues-card">
+        <h2>Problems found</h2>
+        <p class="hint">Grouped by impact on users. Open an item to see the affected elements and how to fix them.</p>
+        <div id="issues"></div>
+      </div>
+
+      <div class="card" id="criteria-card">
+        <h2 id="criteria-title">Success criteria</h2>
+        <fieldset class="filters">
+          <legend class="visually-hidden">Show criteria</legend>
+          <label><input type="radio" name="filter" value="all" checked> All</label>
+          <label><input type="radio" name="filter" value="fail"> Failed</label>
+          <label><input type="radio" name="filter" value="review"> Needs review</label>
+          <label><input type="radio" name="filter" value="pass"> Passed automated checks</label>
+          <label><input type="radio" name="filter" value="manual"> Check manually</label>
+        </fieldset>
+        <div class="table-wrap">
+          <table aria-labelledby="criteria-title">
+            <thead><tr><th scope="col">Criterion</th><th scope="col">Level</th><th scope="col">Result</th></tr></thead>
+            <tbody id="criteria"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="review-card">
+        <h2>Needs review</h2>
+        <p class="hint">The checker found something it can't judge on its own – look at these yourself.</p>
+        <div id="review"></div>
+      </div>
+    </section>
+
+    <section id="laws" class="card" aria-labelledby="laws-title">
+      <h2 id="laws-title">Accessibility laws by country</h2>
+      <p class="hint">A short summary for orientation, not legal advice.</p>
+      <div id="law-list"></div>
+    </section>
+
+    <section id="about" class="card" aria-labelledby="about-title">
+      <h2 id="about-title">How it works</h2>
+      <ul>
+        <li>The page is opened in a real browser (Chromium) and tested with <a href="https://github.com/dequelabs/axe-core">axe-core</a>,
+          the open-source engine used by many accessibility tools.</li>
+        <li>Each WCAG success criterion at level A and AA gets a result: <strong>Failed</strong>,
+          <strong>Needs review</strong>, <strong>Passed automated checks</strong>, or <strong>Check manually</strong>
+          when no automated test exists for it.</li>
+        <li>Only the address you enter is checked, not the whole site. Pages behind a login can't be checked.</li>
+        <li><strong>Privacy:</strong> no cookies, no tracking, no account. The addresses you scan aren't stored; the
+          server log keeps only the website's host name, for troubleshooting.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p>Questions or a full-site audit: <a href="mailto:support@mdutools.com">support@mdutools.com</a></p>
+    <p>&copy; <span id="year">2026</span> mdu tools</p>
+  </footer>
+</body>
+</html>

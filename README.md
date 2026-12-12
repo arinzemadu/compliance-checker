@@ -1,153 +1,87 @@
-# 📄 `README.md`
-
-```markdown
 # Compliance Checker
 
-Compliance Checker is a web application that scans websites for **accessibility compliance** based on the [WCAG 2.1 AA guidelines](https://www.w3.org/TR/WCAG21/).  
+Free website accessibility checker for **mdutools.com**. Enter a page address and choose where your visitors
+are; the page is opened in headless Chromium, tested with [axe-core](https://github.com/dequelabs/axe-core),
+and every WCAG success criterion at level A and AA gets a result:
 
-The tool is designed to help **small businesses, developers, and agencies** quickly identify accessibility issues that may expose them to:  
+| Result | Meaning |
+|---|---|
+| **Failed** | An automated check found a problem (with the elements and how to fix them) |
+| **Needs review** | axe found something it can't judge on its own |
+| **Passed automated checks** | The automated checks for it passed (it can still fail a manual test) |
+| **Check manually** | No automated test exists for it |
 
-- ⚖️ **ADA lawsuits** (United States)  
-- ⚖️ **Equality Act requirements** (United Kingdom)  
-- ⚖️ **EU accessibility laws**  
+The region sets the WCAG version: US, EU and Canada (federal) → 2.1 AA, Ontario → 2.0 AA, UK, Australia and
+"Other" → 2.2 AA. The law summaries are in `api/data/regions.json`, the criteria in `api/data/wcag.json`.
 
-This free version provides a **homepage scan** with compliance score, summary, and WCAG checklist. A paid version could expand to **full-site scans, detailed remediation advice, and downloadable reports**.  
+Same layout as the homelab stacks, so it runs the same way at home and on the public server.
 
----
+| Container | What | Port |
+|---|---|---|
+| `compliance-web` | nginx: the page (`site/`), `/api/` proxy, per-IP rate limits, security headers | `WEB_PORT` (8095) at home; none in production |
+| `compliance-api` | FastAPI + Playwright (Chromium) + axe-core (`api/`) | none |
+| `compliance-caddy` | **Production only** (`compose.prod.yaml`): HTTPS with automatic Let's Encrypt certificates | 80, 443 |
 
-## 🚀 Features
-
-- Simple input: Enter a website URL → run scan  
-- Automated accessibility testing using **axe-core** + Puppeteer  
-- WCAG 2.1 AA compliance summary (Pass / Fail / Needs Review)  
-- Compliance score bar + key findings cards  
-- Mobile-friendly report table  
-- Educational section: *Why Accessibility Matters*  
-- SEO + accessibility optimized frontend  
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React (Create React App)  
-- **Backend**: Node.js + Express + Puppeteer + axe-core  
-- **Accessibility Engine**: axe-core  
-- **Styling**: Inline CSS (lightweight, mobile-first)  
-
----
-
-## 📂 Project Structure
-
-```
-
-compliance-scanner/
-│
-├── backend/                        # Node.js API server
-│   ├── server.js                   # Express server with scan route
-│   ├── wcagChecklist.json          # WCAG 2.1 AA success criteria
-│   ├── wcagChecklist.js            # Helper to map axe-core → WCAG
-│   └── package.json
-│
-├── frontend/                       # React frontend
-│   ├── public/
-│   │   └── index.html              # Meta tags (SEO)
-│   ├── src/
-│   │   ├── App.js                  # App entry
-│   │   ├── components/
-│   │   │   └── LandingPage.js      # Main UI
-│   │   └── styles/                 # Optional styles
-│   └── package.json
-│
-└── README.md
-
-````
-
----
-
-## ⚙️ Setup Instructions
-
-### 1. Clone the repository
+## Run it (home server or any machine with Docker)
 
 ```bash
-git clone https://github.com/yourusername/compliance-checker.git
-cd compliance-checker
-````
+cd ~/dev/compliance-checker
+cp .env.example .env            # optional – everything has a default
+docker compose up -d --build    # http://<host>:8095
+docker compose logs -f api
+docker compose down
+```
 
----
+On the home server it's also wired into the homelab as `~/homelab/stacks/compliance` (port 8095, dashboard tile).
 
-### 2. Backend Setup
+## Deploy to the public server
+
+First-time server setup: **[docs/SERVER.md](docs/SERVER.md)**. After that, every deploy is:
 
 ```bash
-cd backend
-npm install
+ssh deploy@<server> 'cd ~/compliance-checker && ./deploy.sh'
 ```
 
-Run the backend server:
+`deploy.sh` pulls the latest `main`, rebuilds, restarts with `compose.prod.yaml` (Caddy + HTTPS) and checks
+that `https://$DOMAIN/api/health` answers.
 
-```bash
-npm start
-```
+## Settings (`.env`, git-ignored)
 
-By default, it runs on **[http://localhost:4000](http://localhost:4000)**.
+| Setting | Default | What |
+|---|---|---|
+| `DOMAIN` | – | Production only, required: the domain Caddy serves (`www.` redirects to it) |
+| `WEB_PORT` | `8095` | Home/local only: host port for the page |
+| `MAX_CONCURRENT_SCANS` | `2` | Scans at the same time (each Chromium page uses ~300–600 MB) |
+| `MAX_QUEUED_SCANS` | `10` | Waiting scans before the API answers "busy" (503) |
+| `QUEUE_WAIT_SECONDS` | `60` | How long a scan may wait for a free slot |
+| `SCAN_TIMEOUT_SECONDS` | `90` | Hard limit for one scan |
 
----
+Rate limits are in `nginx/compliance.conf`: about 4 scans a minute per IP (short bursts allowed), answered
+with 429 beyond that.
 
-### 3. Frontend Setup
+## Security
 
-Open a new terminal:
+The scanner opens any address people type in, so it must never reach anything private:
 
-```bash
-cd frontend
-npm install
-```
+- **Every connection Chromium makes goes through a filtering proxy** inside the API (`api/netguard.py`): the
+  page itself, redirects, iframes, images, scripts and websockets. The proxy resolves each host itself, refuses
+  anything that isn't a public address (localhost, private and Docker networks, the home LAN, Tailscale's
+  100.64/10, cloud metadata 169.254.169.254, IPv6 local ranges, IPv4-mapped tricks) and connects to the exact IP
+  it checked, so DNS can't change in between. WebRTC UDP is turned off.
+- If a page redirects to a refused address, the scan reports an error instead of scanning the error page.
+- Only ports 80, 443, 8080 and 8443 can be entered; no `user:password@` addresses.
+- The API has no host port and runs as an unprivileged user with `no-new-privileges`, CPU and memory limits.
+- The page uses a strict Content-Security-Policy and inserts everything from scanned sites as text, never HTML.
+- **Privacy:** no cookies, no analytics, nothing stored. Logs keep only the scanned host name.
 
-Run the React development server:
+## Updating
 
-```bash
-npm start
-```
+- **Playwright/Chromium:** change the image tag in `api/Dockerfile` and `playwright==` in `api/requirements.txt`
+  together (they must match), then rebuild.
+- **axe-core:** replace `api/vendor/axe.min.js` (`npm pack axe-core@<version>`, take `package/axe.min.js`).
+- **Laws / regions:** edit `api/data/regions.json`, then `docker compose up -d --build api`.
 
-By default, it runs on **[http://localhost:3000](http://localhost:3000)**.
+## Limits
 
----
-
-### 4. Usage
-
-1. Open **[http://localhost:3000](http://localhost:3000)** in your browser.
-2. Enter a website URL (e.g., `https://example.com`).
-3. Click **Start Free Accessibility Scan**.
-4. The backend will fetch the page, run accessibility checks, and return:
-
-   * ✅ Passed checks
-   * ❌ Violations found
-   * ⚠️ Incomplete/manual review checks
-   * 📊 Compliance score (percentage)
-   * 📋 WCAG 2.1 AA results table (Pass / Fail / Needs Review)
-
----
-
-## 🔮 Roadmap
-
-* [ ] Detailed issue-level reports (HTML snippets, remediation advice)
-* [ ] Export to PDF / CSV
-* [ ] Multi-page & full-site scans
-* [ ] Authentication + user dashboards
-* [ ] Paid version with GDPR / HIPAA compliance scanning
-
----
-
-## 📜 License
-
-MIT License — free to use and adapt.
-
----
-
-## 🙌 Acknowledgments
-
-* [axe-core](https://github.com/dequelabs/axe-core) by Deque Systems
-* [Puppeteer](https://pptr.dev/) for headless browsing
-* [W3C WCAG 2.1 Guidelines](https://www.w3.org/TR/WCAG21/)
-
-```
-
-
+Automated tools find only part of WCAG problems (typically 30–40%); the page says so. One page per scan,
+no pages behind a login.

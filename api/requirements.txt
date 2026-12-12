@@ -1,0 +1,4 @@
+# Playwright's version must match the base image tag in the Dockerfile.
+playwright==1.66.0
+fastapi==0.168.0
+uvicorn==0.56.0
